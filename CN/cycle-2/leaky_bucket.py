@@ -1,32 +1,26 @@
-capacity = 4
-flow_rate = 3
-packet_size = [2, 4, 4, 5, 3]
+def crc(data, poly):
+    data = list(data + '0' * 16)
 
-accept, sent, remaining = [], [], []
-current_remaining = 0
+    for i in range(len(data) - 16):
+        if data[i] == '1':
+            for j in range(17):
+                data[i+j] = str(int(data[i+j]) ^ int(poly[j]))
 
-for i in packet_size:
-    if current_remaining + i <= capacity:
-        accept.append(i)
+    return ''.join(data[-16:])
 
-        current_remaining += i
 
-        if current_remaining <= flow_rate:
-            sent.append(current_remaining)
-            current_remaining = 0
-        else:
-            sent.append(flow_rate)
-            current_remaining -= flow_rate
+data = input("Enter data bits: ")
+poly = input("Enter 17-bit generator polynomial: ")
 
-        remaining.append(current_remaining)
+checksum = crc(data, poly)
+codeword = data + checksum
 
-    else:
-        accept.append("Dropped")
-        sent.append(0)
-        remaining.append(current_remaining)                  
+print("CRC Checksum:", checksum)
+print("Transmitted Data:", codeword)
 
-print("i\t a[i]\t accept\t sent\t remaining")
+received = input("Enter received data: ")
 
-for i in range(len(packet_size)):
-    print(i+1, "\t", packet_size[i], "\t", accept[i], "\t", sent[i], "\t", remaining[i])
-    
+if crc(received, poly) == '0' * 16:
+    print("No Error Detected")
+else:
+    print("Error Detected")
